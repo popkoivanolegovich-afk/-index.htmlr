@@ -1,0 +1,1069 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>BMW M5 E60 V10 vs Audi RS6</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+  html, body {
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    background: #13151a;
+    color: #f3f4f6;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    user-select: none;
+    -webkit-user-select: none;
+  }
+  body {
+    display: flex;
+    flex-direction: column;
+    height: 100vh;
+    height: 100dvh;
+  }
+  #scene-wrap {
+    position: relative;
+    height: 44%;
+    min-height: 215px;
+    width: 100%;
+    overflow: hidden;
+    background: #23192d;
+  }
+  #gl {
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
+  #top-bar {
+    position: absolute;
+    top: 10px;
+    left: 12px;
+    right: 12px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    z-index: 10;
+    pointer-events: none;
+  }
+  #top-left-txt {
+    font-size: 13px;
+    font-weight: 700;
+    color: #ffffff;
+    text-shadow: 0 1px 4px rgba(0,0,0,0.85);
+  }
+  #top-btns {
+    display: flex;
+    gap: 7px;
+    pointer-events: auto;
+  }
+  .circle-btn {
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    background: rgba(15, 18, 25, 0.8);
+    border: 1px solid rgba(255,255,255,0.18);
+    color: #fff;
+    font-size: 14px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+  }
+  #bottom-pills {
+    position: absolute;
+    bottom: 10px;
+    left: 12px;
+    right: 12px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    pointer-events: none;
+    z-index: 10;
+  }
+  .hud-pill {
+    background: rgba(15, 18, 25, 0.82);
+    border: 1px solid rgba(255,255,255,0.15);
+    border-radius: 999px;
+    padding: 5px 12px;
+    font-size: 12px;
+    font-weight: 700;
+    color: #f8fafc;
+  }
+  #panel {
+    flex: 1;
+    background: #14171f;
+    padding: 12px 16px 14px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 8px;
+    z-index: 15;
+  }
+  #rpm-line {
+    font-size: 13px;
+    color: #9ca3af;
+    font-weight: 500;
+  }
+  #status-badge {
+    align-self: flex-start;
+    background: rgba(16, 185, 129, 0.14);
+    border: 1px solid #10b981;
+    color: #34d399;
+    border-radius: 999px;
+    padding: 4px 14px;
+    font-size: 13px;
+    font-weight: 700;
+  }
+  #status-badge.warn {
+    background: rgba(245, 158, 11, 0.16);
+    border-color: #f59e0b;
+    color: #fbbf24;
+  }
+  .metrics-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px 14px;
+  }
+  .metric-box {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+  .m-lbl {
+    font-size: 11px;
+    color: #8b949e;
+  }
+  .m-val {
+    font-size: 18px;
+    font-weight: 800;
+    color: #ffffff;
+  }
+  .bars-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 14px;
+  }
+  .bar-item {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+  }
+  .bar-head {
+    display: flex;
+    justify-content: space-between;
+    font-size: 11px;
+    color: #9ca3af;
+    font-weight: 600;
+  }
+  .bar-track {
+    width: 100%;
+    height: 6px;
+    background: #262b36;
+    border-radius: 999px;
+    overflow: hidden;
+  }
+  .bar-fill-blue {
+    height: 100%;
+    width: 0%;
+    background: #3b82f6;
+  }
+  .bar-fill-fuel {
+    height: 100%;
+    width: 100%;
+    background: #38bdf8;
+  }
+  .controls-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding-top: 2px;
+  }
+  #wheel-zone {
+    width: 104px;
+    height: 104px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    touch-action: none;
+  }
+  #wheel {
+    width: 90px;
+    height: 90px;
+    border-radius: 50%;
+    border: 8px solid #2b3242;
+    box-shadow: inset 0 0 0 3px #2563eb, 0 4px 12px rgba(0,0,0,0.55);
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: radial-gradient(circle, #1e2433 28%, transparent 29%);
+  }
+  #wheel::before {
+    content: "";
+    position: absolute;
+    width: 74px;
+    height: 8px;
+    background: #2b3242;
+  }
+  #wheel::after {
+    content: "";
+    position: absolute;
+    bottom: 6px;
+    width: 8px;
+    height: 34px;
+    background: #2b3242;
+  }
+  .wheel-mark {
+    position: absolute;
+    top: -8px;
+    width: 8px;
+    height: 8px;
+    background: #ef4444;
+    border-radius: 2px;
+  }
+  .pedals {
+    display: flex;
+    gap: 10px;
+  }
+  .pedal {
+    width: 68px;
+    height: 92px;
+    border-radius: 12px;
+    border: 2px solid #2b3242;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: flex-end;
+    padding-bottom: 10px;
+    font-size: 12px;
+    font-weight: 800;
+    cursor: pointer;
+    touch-action: none;
+  }
+  #btn-brake {
+    background: linear-gradient(180deg, #2b1418, #571d24);
+    border-color: #ef4444;
+    color: #fca5a5;
+  }
+  #btn-brake.active { background: #ef4444; color: #fff; transform: scale(0.95); }
+  #btn-gas {
+    background: linear-gradient(180deg, #11291b, #1d4d31);
+    border-color: #22c55e;
+    color: #86efac;
+  }
+  #btn-gas.active { background: #22c55e; color: #fff; transform: scale(0.95); }
+
+  #modal {
+    position: absolute;
+    inset: 0;
+    background: rgba(13, 17, 23, 0.85);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding: 20px;
+    z-index: 9999;
+  }
+  #modal h1 { font-size: 20px; margin-bottom: 8px; }
+  #modal p { font-size: 13px; color: #9ca3af; max-width: 340px; line-height: 1.45; margin-bottom: 16px; }
+  #play-btn {
+    background: #10b981;
+    color: #fff;
+    border: none;
+    padding: 14px 38px;
+    font-size: 17px;
+    font-weight: 800;
+    border-radius: 12px;
+    cursor: pointer;
+    touch-action: manipulation;
+  }
+</style>
+</head>
+<body>
+
+<div id="scene-wrap">
+  <canvas id="gl"></canvas>
+
+  <div id="top-bar">
+    <div id="top-left-txt">Обгонов: 0 • АЗС через 625 м</div>
+    <div id="top-btns">
+      <button type="button" class="circle-btn" id="btn-sound" title="Звук">🔊</button>
+      <button type="button" class="circle-btn" id="btn-time" title="Время суток">🌅</button>
+      <button type="button" class="circle-btn" id="btn-restart" title="Заново">↻</button>
+      <button type="button" class="circle-btn" id="btn-pause" title="Пауза">⏸</button>
+    </div>
+  </div>
+
+  <div id="bottom-pills">
+    <div class="hud-pill" id="pill-spd">25 км/ч • макс. 350</div>
+    <div class="hud-pill" id="pill-fps">60 FPS</div>
+  </div>
+
+  <div id="modal">
+    <h1 id="m-title">BMW M5 E60 V10 • Обгон по встречке</h1>
+    <p id="m-desc">Догоните Audi RS6 (300 км/ч) и следующие спорткары на BMW M5 E60 (макс. 350 км/ч) по встречной полосе. Следите за топливом АИ-98, заезжайте на АЗС и слушайте реалистичный V10!</p>
+    <button type="button" id="play-btn" onclick="window.launchGame && window.launchGame()">ПОЕХАЛИ</button>
+  </div>
+</div>
+
+<div id="panel">
+  <div id="rpm-line">V10 5.0L • 1 пер. • 2 478 об/мин • Δ −255 км/ч</div>
+
+  <div id="status-badge">Преследование</div>
+
+  <div class="metrics-grid">
+    <div class="metric-box">
+      <div class="m-lbl">BMW M5 E60 (макс. 350)</div>
+      <div class="m-val" id="m-bmw">25 км/ч</div>
+    </div>
+    <div class="metric-box">
+      <div class="m-lbl" id="m-rival-lbl">Цель: Audi RS6 (макс. 300)</div>
+      <div class="m-val" id="m-rival-spd">280 км/ч</div>
+    </div>
+    <div class="metric-box">
+      <div class="m-lbl" id="m-oncoming-lbl">Встречка • Mercedes E-Class</div>
+      <div class="m-val" id="m-oncoming-dist">245 м</div>
+    </div>
+    <div class="metric-box">
+      <div class="m-lbl">Запас TTC • Бок. G</div>
+      <div class="m-val" id="m-ttc">10,2 с • 0,00G</div>
+    </div>
+  </div>
+
+  <div class="bars-grid">
+    <div class="bar-item">
+      <div class="bar-head"><span>Ход обгона</span><span id="pct-overtake">0%</span></div>
+      <div class="bar-track"><div class="bar-fill-blue" id="bar-overtake"></div></div>
+    </div>
+    <div class="bar-item">
+      <div class="bar-head"><span>Топливо (АИ-98)</span><span id="pct-fuel">83%</span></div>
+      <div class="bar-track"><div class="bar-fill-fuel" id="bar-fuel"></div></div>
+    </div>
+  </div>
+
+  <div class="controls-row">
+    <div id="wheel-zone">
+      <div id="wheel"><div class="wheel-mark"></div></div>
+    </div>
+
+    <div class="pedals">
+      <div class="pedal" id="btn-brake">ТОРМОЗ</div>
+      <div class="pedal" id="btn-gas">ГАЗ</div>
+    </div>
+  </div>
+</div>
+
+<script>
+(function() {
+  var wrap = document.getElementById('scene-wrap');
+  var canvas = document.getElementById('gl');
+  var ctx = canvas.getContext('2d');
+
+  var W = 360, H = 260;
+  function resizeCanvas() {
+    var dpr = Math.min(window.devicePixelRatio || 1, 2);
+    W = wrap.clientWidth || window.innerWidth;
+    H = wrap.clientHeight || 260;
+    canvas.width = Math.floor(W * dpr);
+    canvas.height = Math.floor(H * dpr);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  }
+  resizeCanvas();
+  window.addEventListener('resize', resizeCanvas);
+
+  var RIVALS = [
+    { name: 'Audi RS6', maxSpd: 300, curSpd: 280, body: '#1f2430', roof: '#11151c', light: '#ff2a2a' },
+    { name: 'Mercedes E63 AMG', maxSpd: 315, curSpd: 295, body: '#e2e8f0', roof: '#94a3b8', light: '#ff3b30' },
+    { name: 'Porsche 911 Turbo S', maxSpd: 330, curSpd: 310, body: '#eab308', roof: '#a16207', light: '#ff4500' },
+    { name: 'Nissan GT-R R35', maxSpd: 340, curSpd: 320, body: '#2563eb', roof: '#1e3a8a', light: '#ff1e1e' }
+  ];
+
+  var ONCOMING_TYPES = [
+    { name: 'Mercedes E-Class', body: '#f8fafc', roof: '#cbd5e1', w: 1.9, h: 1.35 },
+    { name: 'BMW X5', body: '#1e293b', roof: '#0f172a', w: 2.05, h: 1.65 },
+    { name: 'Audi A4', body: '#dc2626', roof: '#7f1d1d', w: 1.88, h: 1.25 },
+    { name: 'VW Transporter', body: '#d97706', roof: '#78350f', w: 2.1, h: 1.85 }
+  ];
+
+  var trees = [];
+  for (var i = 0; i < 44; i++) {
+    trees.push({
+      side: i % 2 === 0 ? -1 : 1,
+      offset: 5.8 + (i * 7) % 13,
+      z: 8 + i * 18,
+      scale: 0.85 + (i % 4) * 0.22
+    });
+  }
+
+  var stationZ = 625;
+  var oncomingCars = [];
+  for (var i = 0; i < 3; i++) {
+    oncomingCars.push({
+      z: 245 + i * 340,
+      speed: 75 + i * 6,
+      type: ONCOMING_TYPES[i % ONCOMING_TYPES.length]
+    });
+  }
+
+  var audioCtx = null;
+  var soundOn = true;
+  var v10Sub, v10Mid, v10High, v10Gain, popOsc, popGain;
+  var rivalOsc, rivalGain, turboOsc, turboGain, bovOsc, bovGain;
+
+  function initAudio() {
+    if (audioCtx) return;
+    try {
+      var AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) return;
+      audioCtx = new AC();
+
+      v10Sub = audioCtx.createOscillator();
+      v10Mid = audioCtx.createOscillator();
+      v10High = audioCtx.createOscillator();
+      v10Gain = audioCtx.createGain();
+
+      var filter = audioCtx.createBiquadFilter();
+      filter.type = 'lowpass';
+      filter.frequency.value = 1450;
+
+      v10Sub.type = 'sawtooth';
+      v10Mid.type = 'sawtooth';
+      v10High.type = 'triangle';
+      v10Gain.gain.value = 0;
+
+      v10Sub.connect(filter);
+      v10Mid.connect(filter);
+      v10High.connect(filter);
+      filter.connect(v10Gain);
+      v10Gain.connect(audioCtx.destination);
+
+      v10Sub.start();
+      v10Mid.start();
+      v10High.start();
+
+      popOsc = audioCtx.createOscillator();
+      popGain = audioCtx.createGain();
+      popOsc.type = 'square';
+      popOsc.frequency.value = 65;
+      popGain.gain.value = 0;
+      popOsc.connect(popGain);
+      popGain.connect(audioCtx.destination);
+      popOsc.start();
+
+      rivalOsc = audioCtx.createOscillator();
+      rivalGain = audioCtx.createGain();
+      rivalOsc.type = 'sawtooth';
+      rivalGain.gain.value = 0;
+      rivalOsc.connect(rivalGain);
+      rivalGain.connect(audioCtx.destination);
+      rivalOsc.start();
+
+      turboOsc = audioCtx.createOscillator();
+      turboGain = audioCtx.createGain();
+      var turboFilter = audioCtx.createBiquadFilter();
+      turboFilter.type = 'bandpass';
+      turboFilter.frequency.value = 3100;
+      turboFilter.Q.value = 6.0;
+
+      turboOsc.type = 'sine';
+      turboOsc.frequency.value = 2850;
+      turboGain.gain.value = 0;
+      turboOsc.connect(turboFilter);
+      turboFilter.connect(turboGain);
+      turboGain.connect(audioCtx.destination);
+      turboOsc.start();
+
+      bovOsc = audioCtx.createOscillator();
+      bovGain = audioCtx.createGain();
+      bovOsc.type = 'sine';
+      bovOsc.frequency.value = 3400;
+      bovGain.gain.value = 0;
+      bovOsc.connect(bovGain);
+      bovGain.connect(audioCtx.destination);
+      bovOsc.start();
+    } catch (e) {}
+  }
+
+  var running = false;
+  var paused = false;
+  var lastT = 0;
+  var fpsSmooth = 60;
+  var score = 0;
+  var rivalIdx = 0;
+  var rivalZ = 85;
+  var roadScroll = 0;
+  var worldHour = 6.3;
+
+  var state = {
+    x: 1.9,
+    speed: 25,
+    rpm: 2478,
+    gear: 1,
+    fuel: 83,
+    steer: 0,
+    gas: false,
+    brake: false,
+    wasGas: false,
+    passedRivalSound: false
+  };
+
+  document.getElementById('btn-sound').addEventListener('click', function() {
+    soundOn = !soundOn;
+    this.textContent = soundOn ? '🔊' : '🔇';
+    if (!soundOn && v10Gain && rivalGain && turboGain) {
+      v10Gain.gain.value = 0;
+      rivalGain.gain.value = 0;
+      turboGain.gain.value = 0;
+    }
+  });
+
+  document.getElementById('btn-time').addEventListener('click', function() {
+    worldHour = (worldHour + 6) % 24;
+    drawScene();
+  });
+
+  document.getElementById('btn-restart').addEventListener('click', function() {
+    window.launchGame();
+  });
+
+  document.getElementById('btn-pause').addEventListener('click', function() {
+    if (!running) return;
+    paused = !paused;
+    this.textContent = paused ? '▶' : '⏸';
+    if (!paused) {
+      lastT = performance.now();
+      requestAnimationFrame(loop);
+    } else if (v10Gain && rivalGain && turboGain) {
+      v10Gain.gain.value = 0;
+      rivalGain.gain.value = 0;
+      turboGain.gain.value = 0;
+    }
+  });
+
+  var wheelZone = document.getElementById('wheel-zone');
+  var wheelEl = document.getElementById('wheel');
+  var draggingWheel = false;
+  var wheelCenterX = 0;
+
+  function updateWheelUI() {
+    wheelEl.style.transform = 'rotate(' + (state.steer * 95) + 'deg)';
+  }
+
+  function handleWheelMove(clientX) {
+    var dx = clientX - wheelCenterX;
+    state.steer = Math.max(-1, Math.min(1, dx / 42));
+    updateWheelUI();
+  }
+
+  wheelZone.addEventListener('touchstart', function(e) {
+    e.preventDefault();
+    draggingWheel = true;
+    var r = wheelZone.getBoundingClientRect();
+    wheelCenterX = r.left + r.width / 2;
+    handleWheelMove(e.touches[0].clientX);
+  }, { passive: false });
+
+  wheelZone.addEventListener('touchmove', function(e) {
+    e.preventDefault();
+    if (draggingWheel && e.touches[0]) handleWheelMove(e.touches[0].clientX);
+  }, { passive: false });
+
+  function releaseWheel() {
+    draggingWheel = false;
+    state.steer = 0;
+    updateWheelUI();
+  }
+  wheelZone.addEventListener('touchend', releaseWheel);
+  wheelZone.addEventListener('touchcancel', releaseWheel);
+
+  wheelZone.addEventListener('mousedown', function(e) {
+    draggingWheel = true;
+    var r = wheelZone.getBoundingClientRect();
+    wheelCenterX = r.left + r.width / 2;
+    handleWheelMove(e.clientX);
+  });
+  window.addEventListener('mousemove', function(e) {
+    if (draggingWheel) handleWheelMove(e.clientX);
+  });
+  window.addEventListener('mouseup', function() {
+    if (draggingWheel) releaseWheel();
+  });
+
+  function bindPedal(el, key) {
+    el.addEventListener('touchstart', function(e) {
+      e.preventDefault();
+      state[key] = true;
+      el.classList.add('active');
+    }, { passive: false });
+    function endTouch(e) {
+      if (e) e.preventDefault();
+      state[key] = false;
+      el.classList.remove('active');
+    }
+    el.addEventListener('touchend', endTouch);
+    el.addEventListener('touchcancel', endTouch);
+
+    el.addEventListener('mousedown', function(e) {
+      e.preventDefault();
+      state[key] = true;
+      el.classList.add('active');
+    });
+    window.addEventListener('mouseup', function() {
+      if (state[key]) {
+        state[key] = false;
+        el.classList.remove('active');
+      }
+    });
+  }
+  bindPedal(document.getElementById('btn-gas'), 'gas');
+  bindPedal(document.getElementById('btn-brake'), 'brake');
+
+  window.addEventListener('keydown', function(e) {
+    if (e.code === 'ArrowUp' || e.code === 'KeyW') { state.gas = true; document.getElementById('btn-gas').classList.add('active'); }
+    if (e.code === 'ArrowDown' || e.code === 'KeyS') { state.brake = true; document.getElementById('btn-brake').classList.add('active'); }
+    if (e.code === 'ArrowLeft' || e.code === 'KeyA') { state.steer = -0.85; updateWheelUI(); }
+    if (e.code === 'ArrowRight' || e.code === 'KeyD') { state.steer = 0.85; updateWheelUI(); }
+  });
+  window.addEventListener('keyup', function(e) {
+    if (e.code === 'ArrowUp' || e.code === 'KeyW') { state.gas = false; document.getElementById('btn-gas').classList.remove('active'); }
+    if (e.code === 'ArrowDown' || e.code === 'KeyS') { state.brake = false; document.getElementById('btn-brake').classList.remove('active'); }
+    if (e.code === 'ArrowLeft' || e.code === 'KeyA' || e.code === 'ArrowRight' || e.code === 'KeyD') {
+      state.steer = 0; updateWheelUI();
+    }
+  });
+
+  window.launchGame = function() {
+    initAudio();
+    if (audioCtx && audioCtx.state === 'suspended') {
+      try { audioCtx.resume(); } catch (e) {}
+    }
+
+    state.x = 1.9;
+    state.speed = 25;
+    state.rpm = 2478;
+    state.gear = 1;
+    state.fuel = 83;
+    state.steer = 0;
+    state.passedRivalSound = false;
+    updateWheelUI();
+
+    score = 0;
+    rivalIdx = 0;
+    rivalZ = 85;
+    stationZ = 625;
+    paused = false;
+    document.getElementById('btn-pause').textContent = '⏸';
+
+    for (var i = 0; i < oncomingCars.length; i++) {
+      oncomingCars[i].z = 245 + i * 340;
+    }
+
+    document.getElementById('status-badge').textContent = 'Преследование';
+    document.getElementById('status-badge').className = '';
+    document.getElementById('modal').style.display = 'none';
+
+    if (!running) {
+      running = true;
+      lastT = performance.now();
+      requestAnimationFrame(loop);
+    }
+  };
+
+  var playBtn = document.getElementById('play-btn');
+  playBtn.addEventListener('touchend', function(e) {
+    e.preventDefault();
+    window.launchGame();
+  }, { passive: false });
+  playBtn.addEventListener('click', function(e) {
+    e.preventDefault();
+    window.launchGame();
+  });
+
+  function endGame(title, desc) {
+    running = false;
+    if (v10Gain) v10Gain.gain.value = 0;
+    if (rivalGain) rivalGain.gain.value = 0;
+    if (turboGain) turboGain.gain.value = 0;
+    document.getElementById('m-title').textContent = title;
+    document.getElementById('m-desc').textContent = desc;
+    document.getElementById('play-btn').textContent = 'ЗАНОВО';
+    document.getElementById('modal').style.display = 'flex';
+  }
+
+  function project(wx, wy, wz) {
+    var z = Math.max(1.5, wz);
+    var fov = H * 0.92;
+    var horizonY = H * 0.56;
+    var camH = 1.38;
+    var scale = fov / z;
+    var sx = W * 0.5 + (wx - state.x) * scale;
+    var sy = horizonY + (camH - wy) * scale;
+    return { x: sx, y: sy, s: scale };
+  }
+
+  function getSkyPalette(hour) {
+    if (hour >= 5 && hour < 8) {
+      return { skyTop: '#1d1b31', skyMid: '#4c3357', skyBot: '#e8a27c', mtn: '#493c54', ground: '#374734', night: false };
+    } else if (hour >= 8 && hour < 17) {
+      return { skyTop: '#1d4ed8', skyMid: '#3b82f6', skyBot: '#93c5fd', mtn: '#4b5e73', ground: '#3f6212', night: false };
+    } else if (hour >= 17 && hour < 20) {
+      return { skyTop: '#2e1065', skyMid: '#7c2d12', skyBot: '#fb923c', mtn: '#3b2645', ground: '#323f30', night: false };
+    } else {
+      return { skyTop: '#05070e', skyMid: '#0f172a', skyBot: '#1e293b', mtn: '#121824', ground: '#111a14', night: true };
+    }
+  }
+
+  function drawCar(wx, wz, cfg, isOncoming) {
+    if (wz < 2 || wz > 650) return;
+    var w = cfg.w || 1.92;
+    var h = cfg.h || 1.32;
+    var p = project(wx, 0, wz);
+    var cw = w * p.s;
+    var ch = h * p.s;
+    var x = p.x - cw * 0.5;
+    var y = p.y - ch;
+
+    ctx.fillStyle = 'rgba(0,0,0,0.45)';
+    ctx.fillRect(x - cw * 0.04, p.y - ch * 0.08, cw * 1.08, ch * 0.14);
+
+    ctx.fillStyle = '#090b10';
+    ctx.fillRect(x + cw * 0.04, p.y - ch * 0.25, cw * 0.18, ch * 0.25);
+    ctx.fillRect(x + cw * 0.78, p.y - ch * 0.25, cw * 0.18, ch * 0.25);
+
+    ctx.fillStyle = cfg.body;
+    ctx.fillRect(x, y + ch * 0.36, cw, ch * 0.46);
+
+    ctx.fillStyle = cfg.roof;
+    ctx.fillRect(x + cw * 0.12, y + ch * 0.04, cw * 0.76, ch * 0.35);
+    ctx.fillStyle = '#0f172a';
+    ctx.fillRect(x + cw * 0.16, y + ch * 0.08, cw * 0.68, ch * 0.26);
+
+    if (isOncoming) {
+      ctx.fillStyle = '#fffbeb';
+      ctx.fillRect(x + cw * 0.08, y + ch * 0.52, cw * 0.22, ch * 0.12);
+      ctx.fillRect(x + cw * 0.70, y + ch * 0.52, cw * 0.22, ch * 0.12);
+      ctx.fillStyle = 'rgba(254, 249, 195, 0.28)';
+      ctx.beginPath();
+      ctx.arc(x + cw * 0.19, y + ch * 0.58, cw * 0.26, 0, Math.PI * 2);
+      ctx.arc(x + cw * 0.81, y + ch * 0.58, cw * 0.26, 0, Math.PI * 2);
+      ctx.fill();
+    } else {
+      ctx.fillStyle = cfg.light || '#ff2a2a';
+      ctx.fillRect(x + cw * 0.07, y + ch * 0.48, cw * 0.24, ch * 0.11);
+      ctx.fillRect(x + cw * 0.69, y + ch * 0.48, cw * 0.24, ch * 0.11);
+    }
+  }
+
+  function drawScene() {
+    var pal = getSkyPalette(worldHour);
+    var horizonY = H * 0.56;
+
+    var skyGrad = ctx.createLinearGradient(0, 0, 0, horizonY);
+    skyGrad.addColorStop(0, pal.skyTop);
+    skyGrad.addColorStop(0.55, pal.skyMid);
+    skyGrad.addColorStop(1, pal.skyBot);
+    ctx.fillStyle = skyGrad;
+    ctx.fillRect(0, 0, W, horizonY + 2);
+
+    ctx.fillStyle = pal.mtn;
+    ctx.beginPath();
+    ctx.moveTo(0, horizonY);
+    var shift = state.x * 5;
+    ctx.lineTo(0, horizonY - 24);
+    ctx.lineTo(W * 0.16 - shift, horizonY - 54);
+    ctx.lineTo(W * 0.34 - shift, horizonY - 20);
+    ctx.lineTo(W * 0.54 - shift, horizonY - 62);
+    ctx.lineTo(W * 0.76 - shift, horizonY - 26);
+    ctx.lineTo(W * 0.92 - shift, horizonY - 48);
+    ctx.lineTo(W, horizonY - 22);
+    ctx.lineTo(W, horizonY);
+    ctx.closePath();
+    ctx.fill();
+
+    ctx.fillStyle = pal.ground;
+    ctx.fillRect(0, horizonY, W, H - horizonY);
+
+    var farL = project(-4.2, 0, 650);
+    var farR = project(4.2, 0, 650);
+    var nearL = project(-4.2, 0, 1.5);
+    var nearR = project(4.2, 0, 1.5);
+
+    ctx.fillStyle = '#2d323c';
+    ctx.beginPath();
+    ctx.moveTo(farL.x, farL.y);
+    ctx.lineTo(farR.x, farR.y);
+    ctx.lineTo(nearR.x, nearR.y);
+    ctx.lineTo(nearL.x, nearL.y);
+    ctx.closePath();
+    ctx.fill();
+
+    var beamGrad = ctx.createLinearGradient(0, H, 0, horizonY + 8);
+    beamGrad.addColorStop(0, 'rgba(255, 250, 230, 0.42)');
+    beamGrad.addColorStop(1, 'rgba(255, 250, 230, 0.04)');
+    ctx.fillStyle = beamGrad;
+    ctx.beginPath();
+    ctx.moveTo(W * 0.18, H);
+    ctx.lineTo(W * 0.82, H);
+    ctx.lineTo(farR.x + 12, farR.y + 8);
+    ctx.lineTo(farL.x - 12, farL.y + 8);
+    ctx.closePath();
+    ctx.fill();
+
+    ctx.strokeStyle = '#e5e7eb';
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(farL.x, farL.y);
+    ctx.lineTo(nearL.x, nearL.y);
+    ctx.moveTo(farR.x, farR.y);
+    ctx.lineTo(nearR.x, nearR.y);
+    ctx.stroke();
+
+    ctx.fillStyle = '#facc15';
+    var step = 16;
+    var offset = roadScroll % step;
+    for (var z = 2 + (step - offset); z < 550; z += step) {
+      var p1 = project(-0.08, 0, z);
+      var p2 = project(0.08, 0, z + 6.5);
+      var dw = Math.max(1.5, Math.abs(p2.x - p1.x));
+      var dh = Math.max(1, p1.y - p2.y);
+      ctx.fillRect(p1.x - dw * 0.5, p2.y, dw, dh);
+    }
+
+    var renderList = [];
+    for (var i = 0; i < trees.length; i++) {
+      renderList.push({ type: 'tree', z: trees[i].z, obj: trees[i] });
+    }
+    renderList.push({ type: 'station', z: stationZ });
+    for (var i = 0; i < oncomingCars.length; i++) {
+      renderList.push({ type: 'oncoming', z: oncomingCars[i].z, obj: oncomingCars[i] });
+    }
+    renderList.push({ type: 'rival', z: rivalZ, obj: RIVALS[rivalIdx % RIVALS.length] });
+
+    renderList.sort(function(a, b) { return b.z - a.z; });
+
+    for (var i = 0; i < renderList.length; i++) {
+      var item = renderList[i];
+      if (item.z < 1.8 || item.z > 640) continue;
+
+      if (item.type === 'tree') {
+        var tr = item.obj;
+        var p = project(tr.side * tr.offset, 0, tr.z);
+        var th = 8.0 * tr.scale * p.s;
+        var tw = 3.4 * tr.scale * p.s;
+        ctx.fillStyle = '#332218';
+        ctx.fillRect(p.x - tw * 0.08, p.y - th * 0.24, tw * 0.16, th * 0.24);
+        ctx.fillStyle = pal.night ? '#0b1c10' : '#14381c';
+        for (var tier = 0; tier < 3; tier++) {
+          var tierY = p.y - th * (0.18 + tier * 0.24);
+          var tierTop = p.y - th * (0.56 + tier * 0.22);
+          var tierW = tw * (1 - tier * 0.24);
+          ctx.beginPath();
+          ctx.moveTo(p.x, tierTop);
+          ctx.lineTo(p.x - tierW * 0.5, tierY);
+          ctx.lineTo(p.x + tierW * 0.5, tierY);
+          ctx.closePath();
+          ctx.fill();
+        }
+      } else if (item.type === 'station') {
+        var p = project(6.8, 0, stationZ);
+        var sw = 4.6 * p.s;
+        var sh = 4.2 * p.s;
+        ctx.fillStyle = '#e2e8f0';
+        ctx.fillRect(p.x - sw * 0.42, p.y - sh, sw * 0.1, sh);
+        ctx.fillRect(p.x + sw * 0.32, p.y - sh, sw * 0.1, sh);
+        ctx.fillStyle = '#10b981';
+        ctx.fillRect(p.x - sw * 0.5, p.y - sh, sw, sh * 0.16);
+        ctx.fillStyle = '#34d399';
+        ctx.fillRect(p.x - sw * 0.12, p.y - sh * 0.36, sw * 0.24, sh * 0.36);
+      } else if (item.type === 'oncoming') {
+        drawCar(-1.9, item.z, item.obj.type, true);
+      } else if (item.type === 'rival') {
+        drawCar(1.9, item.z, item.obj, false);
+      }
+    }
+  }
+
+  function loop(now) {
+    if (!running || paused) return;
+    var dt = Math.min(0.05, (now - lastT) / 1000);
+    lastT = now;
+
+    if (dt > 0) {
+      fpsSmooth = fpsSmooth * 0.9 + (1 / dt) * 0.1;
+      document.getElementById('pill-fps').textContent = Math.round(fpsSmooth) + ' FPS';
+    }
+
+    worldHour = (worldHour + dt * 0.22) % 24;
+
+    if (state.gas && state.fuel > 0) {
+      state.speed = Math.min(350, state.speed + 52 * dt);
+      state.fuel = Math.max(0, state.fuel - dt * 1.15);
+    } else if (state.brake) {
+      state.speed = Math.max(0, state.speed - 102 * dt);
+    } else {
+      state.speed = Math.max(0, state.speed - 14 * dt);
+    }
+
+    var gearThresholds = [0, 70, 120, 175, 225, 275, 315, 355];
+    var g = 1;
+    while (g < 7 && state.speed > gearThresholds[g]) g++;
+    state.gear = g;
+    var low = gearThresholds[g - 1];
+    var high = gearThresholds[g];
+    var gRatio = Math.max(0.16, Math.min(1.0, (state.speed - low) / Math.max(30, high - low)));
+    state.rpm = Math.floor(2200 + gRatio * 6050);
+
+    var steerSpeed = 6.0 * (0.4 + Math.min(1, state.speed / 110));
+    state.x += state.steer * steerSpeed * dt;
+    state.x = Math.max(-3.3, Math.min(3.3, state.x));
+
+    var playerMs = state.speed / 3.6;
+    roadScroll += playerMs * dt;
+
+    for (var i = 0; i < trees.length; i++) {
+      trees[i].z -= playerMs * dt;
+      if (trees[i].z < 1.5) trees[i].z += 44 * 18;
+    }
+
+    var curRival = RIVALS[rivalIdx % RIVALS.length];
+    var rivalMs = curRival.curSpd / 3.6;
+    rivalZ -= (playerMs - rivalMs) * dt;
+
+    if (Math.abs(rivalZ - 3.0) < 4.2 && Math.abs(state.x - 1.9) < 1.6) {
+      endGame('Столкновение с соперником!', 'Вы задели ' + curRival.name + ' на скорости ' + Math.round(state.speed) + ' км/ч.');
+      return;
+    }
+
+    var badge = document.getElementById('status-badge');
+    if (rivalZ < -8) {
+      score++;
+      rivalIdx++;
+      rivalZ = 105;
+      state.passedRivalSound = false;
+      badge.textContent = 'Обгон выполнен!';
+      badge.className = '';
+    } else if (state.x < 0) {
+      badge.textContent = 'Обгон по встречке';
+      badge.className = 'warn';
+    } else {
+      badge.textContent = 'Преследование';
+      badge.className = '';
+    }
+
+    var nearestCar = oncomingCars[0];
+    for (var i = 0; i < oncomingCars.length; i++) {
+      var car = oncomingCars[i];
+      var carMs = car.speed / 3.6;
+      car.z -= (playerMs + carMs) * dt;
+      if (car.z > 0 && car.z < nearestCar.z) nearestCar = car;
+
+      if (Math.abs(car.z - 3.0) < 4.2 && Math.abs(state.x - (-1.9)) < 1.6) {
+        endGame('Лобовое столкновение!', 'BMW M5 E60: ' + Math.round(state.speed) + ' км/ч. Успешных обгонов: ' + score + '.');
+        return;
+      }
+
+      if (car.z < -10) {
+        var maxZ = 280;
+        for (var j = 0; j < oncomingCars.length; j++) {
+          if (oncomingCars[j].z > maxZ) maxZ = oncomingCars[j].z;
+        }
+        car.z = maxZ + 320 + Math.random() * 140;
+      }
+    }
+
+    stationZ -= playerMs * dt;
+    if (Math.abs(stationZ - 3.0) < 14 && state.x > 2.2 && state.speed < 145) {
+      state.fuel = Math.min(100, state.fuel + 65 * dt);
+      badge.textContent = 'Заправка АИ-98...';
+      badge.className = 'warn';
+    }
+    if (stationZ < -15) {
+      stationZ = 650;
+    }
+
+    if (state.fuel <= 0 && state.speed < 5) {
+      endGame('Закончилось топливо!', 'Притормаживайте у зелёной АЗС справа, чтобы заправить АИ-98.');
+      return;
+    }
+
+    if (audioCtx && soundOn) {
+      try {
+        var t = audioCtx.currentTime;
+        var baseFreq = 42 + (state.rpm / 8250) * 195;
+        v10Sub.frequency.setTargetAtTime(baseFreq, t, 0.03);
+        v10Mid.frequency.setTargetAtTime(baseFreq * 2.5, t, 0.03);
+        v10High.frequency.setTargetAtTime(baseFreq * 5.0, t, 0.03);
+        v10Gain.gain.setTargetAtTime(state.gas ? 0.10 : 0.038, t, 0.04);
+
+        if (state.wasGas && !state.gas && state.rpm > 5200) {
+          popGain.gain.setValueAtTime(0.08, t);
+          popGain.gain.exponentialRampToValueAtTime(0.001, t + 0.18);
+        }
+        state.wasGas = state.gas;
+
+        var rDist = Math.abs(rivalZ);
+        if (rDist < 125) {
+          var proximity = Math.max(0, 1 - rDist / 125);
+          var doppler = rivalZ > 0 ? 1.11 : 0.89;
+
+          rivalOsc.frequency.setTargetAtTime(148 * doppler, t, 0.04);
+          rivalGain.gain.setTargetAtTime(proximity * 0.085, t, 0.04);
+
+          var spoolFreq = (2650 + proximity * 950) * doppler;
+          turboOsc.frequency.setTargetAtTime(spoolFreq, t, 0.04);
+          turboGain.gain.setTargetAtTime(proximity * 0.075, t, 0.04);
+
+          if (!state.passedRivalSound && rivalZ > -2 && rivalZ < 6) {
+            state.passedRivalSound = true;
+            bovOsc.frequency.setValueAtTime(3500, t);
+            bovOsc.frequency.exponentialRampToValueAtTime(1900, t + 0.25);
+            bovGain.gain.setValueAtTime(0.07, t);
+            bovGain.gain.exponentialRampToValueAtTime(0.001, t + 0.28);
+          }
+        } else {
+          rivalGain.gain.setTargetAtTime(0, t, 0.04);
+          turboGain.gain.setTargetAtTime(0, t, 0.04);
+        }
+      } catch (e) {}
+    }
+
+    var spdRound = Math.round(state.speed);
+    var deltaSpd = spdRound - curRival.curSpd;
+    var deltaStr = deltaSpd >= 0 ? ('+' + deltaSpd) : String(deltaSpd);
+
+    document.getElementById('top-left-txt').textContent = 'Обгонов: ' + score + ' • АЗС через ' + Math.max(0, Math.round(stationZ)) + ' м';
+    document.getElementById('pill-spd').textContent = spdRound + ' км/ч • макс. 350';
+    document.getElementById('rpm-line').textContent = 'V10 5.0L • ' + state.gear + ' пер. • ' + state.rpm.toLocaleString('ru-RU') + ' об/мин • Δ ' + deltaStr + ' км/ч';
+
+    document.getElementById('m-bmw').textContent = spdRound + ' км/ч';
+    document.getElementById('m-rival-lbl').textContent = 'Цель: ' + curRival.name + ' (макс. ' + curRival.maxSpd + ')';
+    document.getElementById('m-rival-spd').textContent = curRival.curSpd + ' км/ч';
+
+    document.getElementById('m-oncoming-lbl').textContent = 'Встречка • ' + nearestCar.type.name;
+    var distM = Math.max(0, Math.round(nearestCar.z));
+    document.getElementById('m-oncoming-dist').textContent = distM + ' м';
+
+    var latG = (Math.abs(state.steer) * (state.speed / 280) * 0.45).toFixed(2).replace('.', ',');
+    var closingMs = (state.speed + nearestCar.speed) / 3.6;
+    var ttcStr = distM < 450 ? ((distM / Math.max(1, closingMs)).toFixed(1).replace('.', ',') + ' с') : '—';
+    document.getElementById('m-ttc').textContent = ttcStr + ' • ' + latG + 'G';
+
+    var pctOvertake = Math.round(Math.max(0, Math.min(100, ((105 - rivalZ) / 113) * 100)));
+    document.getElementById('pct-overtake').textContent = pctOvertake + '%';
+    document.getElementById('bar-overtake').style.width = pctOvertake + '%';
+
+    var pctFuel = Math.round(state.fuel);
+    document.getElementById('pct-fuel').textContent = pctFuel + '%';
+    document.getElementById('bar-fuel').style.width = pctFuel + '%';
+
+    drawScene();
+    requestAnimationFrame(loop);
+  }
+
+  drawScene();
+})();
+</script>
+</body>
+</html>
